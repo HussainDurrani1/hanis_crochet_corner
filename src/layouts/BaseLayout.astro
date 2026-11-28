@@ -1,0 +1,133 @@
+---
+import '../styles/global.css';
+import { SITE_CONFIG } from '../config/site';
+import { buildDirectChatUrl } from '../lib/whatsapp';
+import CartHeaderButton from '../components/CartHeaderButton';
+import StickyMobileCartBar from '../components/StickyMobileCartBar';
+import CartDrawer from '../components/CartDrawer';
+import WhatsAppTransitionModal from '../components/WhatsAppTransitionModal';
+
+interface Props {
+  title?: string;
+  description?: string;
+}
+
+const {
+  title = `${SITE_CONFIG.brandName} | Handmade Crochet in Pakistan`,
+  description = SITE_CONFIG.bio,
+} = Astro.props;
+
+const directWhatsappUrl = buildDirectChatUrl();
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:type" content="website" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Caveat:wght@600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap"
+      rel="stylesheet"
+    />
+  </head>
+  <body class="min-h-screen bg-cream text-plum antialiased">
+    <!-- Sticky Header -->
+    <header class="sticky top-0 z-30 border-b border-dusty-pink/20 bg-cream/90 backdrop-blur-md">
+      <div class="mx-auto flex max-w-6xl items-center justify-between px-4 py-3 sm:px-6">
+        <a href="/" class="flex items-center gap-2">
+          <span class="flex h-9 w-9 items-center justify-center rounded-full bg-rose/10 text-lg">
+            🧶
+          </span>
+          <span class="font-display text-2xl font-bold leading-none text-plum sm:text-3xl">
+            {SITE_CONFIG.brandName}
+          </span>
+        </a>
+
+        <nav
+          aria-label="Primary Navigation"
+          class="hidden items-center gap-6 text-sm font-semibold text-plum md:flex"
+        >
+          <a href="/" class="transition hover:text-rose">Home</a>
+          <a href="/shop" class="transition hover:text-rose">Shop</a>
+          <a href="/#in-action" class="transition hover:text-rose">In Action</a>
+          <a href="/#reviews" class="transition hover:text-rose">Reviews</a>
+          <a
+            href={directWhatsappUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            class="transition hover:text-whatsapp"
+          >
+            WhatsApp
+          </a>
+        </nav>
+
+        <div class="flex items-center gap-2.5">
+          <a
+            href="/shop"
+            class="rounded-full bg-lavender/70 px-3.5 py-1.5 text-xs font-bold text-plum transition hover:bg-dusty-pink/30 md:hidden"
+          >
+            Shop
+          </a>
+          <CartHeaderButton client:load />
+        </div>
+      </div>
+    </header>
+
+    <main class="pb-20 md:pb-8">
+      <slot />
+    </main>
+
+    <!-- Footer -->
+    <footer class="border-t border-dusty-pink/25 bg-white/80 py-10">
+      <div class="mx-auto flex max-w-6xl flex-col items-center justify-between gap-6 px-4 text-center sm:flex-row sm:px-6 sm:text-left">
+        <div>
+          <p class="font-display text-3xl font-bold text-plum">
+            {SITE_CONFIG.brandName}
+          </p>
+          <p class="mt-1 text-xs text-plum-muted">
+            @{SITE_CONFIG.brandHandle} • 🇵🇰 Delivering all over Pakistan
+          </p>
+          <p class="mt-1 text-[11px] text-plum-muted">
+            {SITE_CONFIG.deliveryNote}
+          </p>
+        </div>
+
+        <div class="flex flex-wrap items-center justify-center gap-3">
+          <a
+            href={SITE_CONFIG.instagramUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            class="rounded-full border border-dusty-pink/40 bg-cream px-4 py-2 text-xs font-semibold text-plum transition hover:bg-lavender/50"
+          >
+            Instagram
+          </a>
+          <a
+            href={directWhatsappUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            class="rounded-full bg-whatsapp px-4 py-2 text-xs font-semibold text-white transition hover:bg-whatsapp-dark"
+          >
+            Chat on WhatsApp
+          </a>
+        </div>
+      </div>
+    </footer>
+
+    <!-- Persistent Mobile Cart & Drawers -->
+    <StickyMobileCartBar client:load />
+    <CartDrawer client:load />
+    <WhatsAppTransitionModal client:load />
+
+    <script>
+      import { captureUtmAttribution } from '../lib/analytics';
+      captureUtmAttribution();
+    </script>
+  </body>
+</html>

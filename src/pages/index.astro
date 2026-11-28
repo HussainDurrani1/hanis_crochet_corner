@@ -1,0 +1,267 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { SITE_CONFIG } from '../config/site';
+import { CATEGORIES } from '../data/categories';
+import { PRODUCTS, formatPrice } from '../data/products';
+import { REELS } from '../data/reels';
+import { REVIEWS } from '../data/reviews';
+import { buildDirectChatUrl } from '../lib/whatsapp';
+import MostSoldCarousel from '../components/MostSoldCarousel';
+import ReelShowcase from '../components/ReelShowcase';
+
+const mostSoldProducts = PRODUCTS.filter((p) => p.isMostSold);
+const featuredProducts = PRODUCTS.filter((p) => p.isFeatured).slice(0, 4);
+const directWhatsappUrl = buildDirectChatUrl();
+---
+
+<BaseLayout>
+  <!-- 1. Hero Section -->
+  <section class="relative overflow-hidden bg-gradient-to-br from-[#FDEBF1] via-cream to-[#F2E9FA]">
+    <div class="mx-auto grid max-w-6xl items-center gap-8 px-4 py-10 sm:px-6 md:grid-cols-2 md:py-14">
+      <div class="text-center md:text-left">
+        <span class="inline-flex items-center gap-1.5 rounded-full bg-white/90 px-3.5 py-1 text-xs font-semibold text-rose shadow-sm">
+          ☁️ @{SITE_CONFIG.brandHandle} • Handmade in Pakistan
+        </span>
+        <h1 class="mt-4 font-display text-5xl font-bold leading-[1.05] text-plum sm:text-6xl">
+          Handmade with love, one stitch at a time ♡
+        </h1>
+        <p class="mx-auto mt-3 max-w-md text-sm leading-relaxed text-plum-muted md:mx-0 sm:text-base">
+          {SITE_CONFIG.bio}
+        </p>
+
+        <div class="mt-6 flex flex-col items-center gap-3 sm:flex-row md:justify-start">
+          <a
+            href="/shop"
+            class="inline-flex w-full items-center justify-center rounded-full bg-rose px-7 py-3.5 text-sm font-bold text-white shadow-card transition hover:bg-rose-dark sm:w-auto"
+          >
+            Explore Collection →
+          </a>
+          <a
+            href={directWhatsappUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            class="inline-flex w-full items-center justify-center rounded-full border border-dusty-pink/50 bg-white px-6 py-3.5 text-sm font-bold text-plum transition hover:bg-lavender/50 sm:w-auto"
+          >
+            Chat on WhatsApp
+          </a>
+        </div>
+      </div>
+
+      <div class="relative mx-auto w-full max-w-sm md:max-w-md">
+        <div class="aspect-square overflow-hidden rounded-[2.25rem] border-4 border-white bg-white shadow-soft">
+          <img
+            src="/images/products/rose-bouquet-1.svg"
+            alt="Signature Handmade Crochet Rose Bouquet"
+            class="h-full w-full object-cover"
+          />
+        </div>
+        <div class="absolute -bottom-3 -left-3 rounded-2xl bg-white px-4 py-2.5 shadow-soft ring-1 ring-dusty-pink/25">
+          <p class="text-[11px] font-medium text-plum-muted">Starting from</p>
+          <p class="text-sm font-extrabold text-rose">Rs. 450 onwards</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 2. Trust Strip -->
+  <section class="border-y border-dusty-pink/20 bg-white/75">
+    <div class="mx-auto grid max-w-6xl grid-cols-2 gap-3 px-4 py-5 text-center sm:grid-cols-4 sm:px-6">
+      <div class="rounded-2xl bg-cream/80 p-3">
+        <p class="text-xs font-bold text-plum">🧶 100% Handmade</p>
+        <p class="mt-0.5 text-[11px] text-plum-muted">Crafted stitch by stitch</p>
+      </div>
+      <div class="rounded-2xl bg-cream/80 p-3">
+        <p class="text-xs font-bold text-plum">🎨 Custom via DM</p>
+        <p class="mt-0.5 text-[11px] text-plum-muted">Pick colors &amp; gift wrap</p>
+      </div>
+      <div class="rounded-2xl bg-cream/80 p-3">
+        <p class="text-xs font-bold text-plum">⏱️ Clear Prep Time</p>
+        <p class="mt-0.5 text-[11px] text-plum-muted">Listed on every item</p>
+      </div>
+      <div class="rounded-2xl bg-cream/80 p-3">
+        <p class="text-xs font-bold text-plum">🇵🇰 All-Pakistan Delivery</p>
+        <p class="mt-0.5 text-[11px] text-plum-muted">Fee discussed on chat</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- 3. Most Sold Horizontal Auto-Scroll Carousel -->
+  <MostSoldCarousel products={mostSoldProducts} client:visible />
+
+  <!-- 4. Shop by Category (1 product photo per category) -->
+  <section class="mx-auto max-w-6xl px-4 py-8 sm:px-6">
+    <div class="mb-5 flex items-end justify-between">
+      <div>
+        <h2 class="font-display text-3xl font-bold text-plum sm:text-4xl">
+          Shop by Category
+        </h2>
+        <p class="text-xs text-plum-muted sm:text-sm">
+          Tap a category to filter the collection
+        </p>
+      </div>
+      <a href="/shop" class="text-xs font-bold text-rose hover:underline sm:text-sm">
+        View All →
+      </a>
+    </div>
+
+    <div class="grid grid-cols-2 gap-3.5 sm:grid-cols-3 lg:grid-cols-5">
+      {CATEGORIES.map((cat) => (
+        <a
+          href={`/shop?category=${cat.slug}`}
+          class={`group overflow-hidden rounded-3xl border border-dusty-pink/20 p-3 transition hover:-translate-y-0.5 hover:shadow-card ${cat.accentBg}`}
+        >
+          <div class="aspect-square overflow-hidden rounded-2xl bg-white">
+            <img
+              src={cat.image}
+              alt={cat.name}
+              loading="lazy"
+              class="h-full w-full object-cover transition duration-300 group-hover:scale-105"
+            />
+          </div>
+          <p class="mt-2.5 text-center text-xs font-bold text-plum sm:text-sm">
+            {cat.name}
+          </p>
+        </a>
+      ))}
+    </div>
+  </section>
+
+  <!-- 5. Featured Picks -->
+  <section class="mx-auto max-w-6xl px-4 py-8 sm:px-6">
+    <div class="mb-5 flex items-end justify-between">
+      <div>
+        <h2 class="font-display text-3xl font-bold text-plum sm:text-4xl">
+          Featured Picks
+        </h2>
+        <p class="text-xs text-plum-muted sm:text-sm">
+          Prices are indicative &amp; negotiable on WhatsApp
+        </p>
+      </div>
+      <a href="/shop" class="text-xs font-bold text-rose hover:underline sm:text-sm">
+        See all {PRODUCTS.length} items →
+      </a>
+    </div>
+
+    <div class="grid grid-cols-2 gap-3.5 sm:grid-cols-4 sm:gap-5">
+      {featuredProducts.map((product) => (
+        <a
+          href={`/product/${product.slug}`}
+          class="group overflow-hidden rounded-3xl border border-dusty-pink/25 bg-white p-2.5 shadow-sm transition hover:-translate-y-0.5 hover:shadow-card"
+        >
+          <div class="relative aspect-square overflow-hidden rounded-2xl bg-cream">
+            <img
+              src={product.images[0]}
+              alt={product.name}
+              loading="lazy"
+              class="h-full w-full object-cover transition duration-300 group-hover:scale-105"
+            />
+            <span class="absolute left-2 top-2 rounded-full bg-white/90 px-2.5 py-0.5 text-[10px] font-semibold text-plum shadow-sm">
+              {product.prepTime}
+            </span>
+          </div>
+          <div class="px-1 pb-1 pt-2.5">
+            <h3 class="truncate text-sm font-bold text-plum group-hover:text-rose">
+              {product.name}
+            </h3>
+            <p class="mt-0.5 text-xs font-semibold text-plum-muted">
+              From {formatPrice(product.price)}
+            </p>
+          </div>
+        </a>
+      ))}
+    </div>
+  </section>
+
+  <!-- 6. Scroll-Activated IG Video Reels -->
+  <ReelShowcase reels={REELS} client:visible />
+
+  <!-- 7. Reviews from Instagram -->
+  <section id="reviews" class="mx-auto max-w-6xl px-4 py-8 sm:px-6">
+    <div class="mb-5 flex items-end justify-between">
+      <div>
+        <h2 class="font-display text-3xl font-bold text-plum sm:text-4xl">
+          Reviews from Instagram ♡
+        </h2>
+        <p class="text-xs text-plum-muted sm:text-sm">
+          Words from customers across Lahore, Islamabad &amp; Karachi
+        </p>
+      </div>
+      <a
+        href={SITE_CONFIG.instagramUrl}
+        target="_blank"
+        rel="noopener noreferrer"
+        class="text-xs font-bold text-rose hover:underline sm:text-sm"
+      >
+        See highlights →
+      </a>
+    </div>
+
+    <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+      {REVIEWS.map((rev) => (
+        <div class="flex flex-col justify-between rounded-3xl border border-dusty-pink/25 bg-white p-5 shadow-sm">
+          <div>
+            <span class="inline-block rounded-full bg-lavender/60 px-2.5 py-0.5 text-[10px] font-semibold text-plum">
+              {rev.sourceLabel}
+            </span>
+            <p class="mt-3 text-xs leading-relaxed text-plum sm:text-sm">
+              &ldquo;{rev.quote}&rdquo;
+            </p>
+          </div>
+          <div class="mt-4 border-t border-dusty-pink/15 pt-3">
+            <p class="text-xs font-bold text-plum">
+              {rev.customerName} • {rev.city}
+            </p>
+            <p class="text-[11px] text-plum-muted">{rev.itemPurchased}</p>
+          </div>
+        </div>
+      ))}
+    </div>
+  </section>
+
+  <!-- 8. Direct Chat Split Banner (No-Cart Path) -->
+  <section class="mx-auto max-w-6xl px-4 py-8 sm:px-6">
+    <div class="grid gap-4 md:grid-cols-2">
+      <div class="flex flex-col justify-between rounded-3xl bg-gradient-to-br from-[#FDE8EE] to-lavender/60 p-6 shadow-sm">
+        <div>
+          <h3 class="font-display text-3xl font-bold text-plum">
+            Follow @{SITE_CONFIG.brandHandle}
+          </h3>
+          <p class="mt-1.5 text-sm text-plum-muted">
+            See pop-up stall announcements, new yarn drops, and behind-the-scenes reels on Instagram.
+          </p>
+        </div>
+        <div class="mt-5">
+          <a
+            href={SITE_CONFIG.instagramUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            class="inline-flex items-center rounded-full bg-rose px-5 py-2.5 text-xs font-bold text-white shadow-sm transition hover:bg-rose-dark"
+          >
+            Open Instagram →
+          </a>
+        </div>
+      </div>
+
+      <div class="flex flex-col justify-between rounded-3xl bg-gradient-to-br from-[#E9F6EE] to-white p-6 ring-1 ring-whatsapp/20 shadow-sm">
+        <div>
+          <h3 class="font-display text-3xl font-bold text-plum">
+            Want a custom piece or quick quote?
+          </h3>
+          <p class="mt-1.5 text-sm text-plum-muted">
+            Skip the cart anytime and message Hani directly on WhatsApp for custom colors, rush orders, or delivery estimates.
+          </p>
+        </div>
+        <div class="mt-5">
+          <a
+            href={directWhatsappUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            class="inline-flex items-center rounded-full bg-whatsapp px-5 py-2.5 text-xs font-bold text-white shadow-sm transition hover:bg-whatsapp-dark"
+          >
+            Message on WhatsApp →
+          </a>
+        </div>
+      </div>
+    </div>
+  </section>
+</BaseLayout>

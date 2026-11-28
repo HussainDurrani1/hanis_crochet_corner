@@ -1,0 +1,26 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { SITE_CONFIG } from '../config/site';
+import { PRODUCTS } from '../data/products';
+import ShopCatalog from '../components/ShopCatalog';
+---
+
+<BaseLayout
+  title={`Shop Collection | ${SITE_CONFIG.brandName}`}
+  description="Browse handmade crochet bouquets, tote bags, keychains, apparel, and custom gifts."
+>
+  <section class="bg-gradient-to-r from-[#FDE8EE] via-cream to-lavender/50 py-10">
+    <div class="mx-auto max-w-6xl px-4 text-center sm:px-6">
+      <h1 class="font-display text-5xl font-bold text-plum sm:text-6xl">
+        Our Collection
+      </h1>
+      <p class="mx-auto mt-2 max-w-lg text-sm text-plum-muted">
+        Handmade to order with love. Prices shown are estimates &amp; negotiable — delivery charges are finalized on chat.
+      </p>
+    </div>
+  </section>
+
+  <section class="mx-auto max-w-6xl px-4 py-8 sm:px-6">
+    <ShopCatalog products={PRODUCTS} client:load />
+  </section>
+</BaseLayout>

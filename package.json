@@ -1,0 +1,24 @@
+{
+  "name": "hanis-crochet-corner",
+  "type": "module",
+  "version": "1.0.0",
+  "private": true,
+  "scripts": {
+    "dev": "astro dev",
+    "start": "astro dev",
+    "build": "astro build",
+    "preview": "astro preview",
+    "test": "node --test tests/*.test.ts"
+  },
+  "dependencies": {
+    "@astrojs/preact": "^4.1.0",
+    "@astrojs/tailwind": "^6.0.2",
+    "astro": "^5.7.0",
+    "lucide-preact": "^0.487.0",
+    "preact": "^10.26.4",
+    "tailwindcss": "^3.4.17"
+  },
+  "devDependencies": {
+    "typescript": "^5.8.2"
+  }
+}
