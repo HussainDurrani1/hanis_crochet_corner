@@ -1,5 +1,5 @@
 export const SITE_CONFIG = {
-  brandName: "Hani's Crochet",
+  brandName: "Hani's Crochet Corner",
   brandHandle: 'hanis_crochet_corner',
   tagline: 'Handmade with love, one stitch at a time',
   bio: 'Welcome to my favorite hobby turned small shop ☁️ • 🇵🇰 Delivering all over Pakistan',
@@ -7,8 +7,8 @@ export const SITE_CONFIG = {
    * Configure the seller's WhatsApp number in international format without '+' or spaces.
    * Example for Pakistan: '923001234567'
    */
-  whatsappNumber: '923000000000',
-  whatsappDisplay: '+92-xxx-xxxxxxx',
+  whatsappNumber: '923197658148',
+  whatsappDisplay: '+92-319-7658148',
   instagramUrl: 'https://www.instagram.com/hanis_crochet_corner/',
   currency: 'Rs.',
   cartTtlDays: 14,

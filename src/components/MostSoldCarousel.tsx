@@ -9,10 +9,12 @@ interface MostSoldCarouselProps {
 export default function MostSoldCarousel({ products }: MostSoldCarouselProps) {
   const scrollerRef = useRef<HTMLDivElement | null>(null);
   const pausedRef = useRef(false);
-  const draggingRef = useRef(false);
-  const movedRef = useRef(false);
+  const isDraggingRef = useRef(false);
+  const pointerDownPosRef = useRef({ x: 0, y: 0 });
+  const hasMovedRef = useRef(false);
   const startXRef = useRef(0);
   const startScrollLeftRef = useRef(0);
+  const pauseTimeoutRef = useRef<number | null>(null);
   const [isPaused, setIsPaused] = useState(false);
 
   // Duplicate list once for seamless infinite horizontal auto-scroll
@@ -35,7 +37,7 @@ export default function MostSoldCarousel({ products }: MostSoldCarouselProps) {
       const dt = (now - lastTime) / 1000;
       lastTime = now;
 
-      if (!pausedRef.current && !draggingRef.current) {
+      if (!pausedRef.current && !isDraggingRef.current) {
         el.scrollLeft += speedPxPerSec * dt;
         const halfWidth = el.scrollWidth / 2;
         if (halfWidth > 0 && el.scrollLeft >= halfWidth) {
@@ -57,47 +59,89 @@ export default function MostSoldCarousel({ products }: MostSoldCarouselProps) {
   const scrollByAmount = (delta: number) => {
     const el = scrollerRef.current;
     if (!el) return;
+
+    // Pause auto-scroll briefly when user clicks arrow buttons
+    setPaused(true);
+    if (pauseTimeoutRef.current) {
+      window.clearTimeout(pauseTimeoutRef.current);
+    }
+    pauseTimeoutRef.current = window.setTimeout(() => {
+      setPaused(false);
+    }, 3000);
+
+    const halfWidth = el.scrollWidth / 2;
+    let target = el.scrollLeft + delta;
+    if (halfWidth > 0) {
+      if (target < 0) {
+        el.scrollLeft += halfWidth;
+        target += halfWidth;
+      } else if (target >= halfWidth * 1.5) {
+        el.scrollLeft -= halfWidth;
+        target -= halfWidth;
+      }
+    }
+
     el.scrollBy({ left: delta, behavior: 'smooth' });
   };
 
   const handlePointerDown = (e: PointerEvent) => {
     const el = scrollerRef.current;
     if (!el) return;
-    // Allow native touch scrolling on touch devices without hijacking
     if (e.pointerType === 'touch') {
       setPaused(true);
       return;
     }
-    draggingRef.current = true;
-    movedRef.current = false;
+    // Only drag with left mouse button
+    if (e.button !== 0) return;
+    isDraggingRef.current = false;
+    hasMovedRef.current = false;
     startXRef.current = e.clientX;
+    pointerDownPosRef.current = { x: e.clientX, y: e.clientY };
     startScrollLeftRef.current = el.scrollLeft;
-    el.setPointerCapture(e.pointerId);
   };
 
   const handlePointerMove = (e: PointerEvent) => {
-    if (!draggingRef.current || !scrollerRef.current) return;
+    const el = scrollerRef.current;
+    if (!el || startXRef.current === 0) return;
     const dx = e.clientX - startXRef.current;
-    if (Math.abs(dx) > 6) {
-      movedRef.current = true;
+    const dy = e.clientY - pointerDownPosRef.current.y;
+    // Require at least 8px distance to treat as a drag
+    if (!isDraggingRef.current && (Math.abs(dx) > 8 || Math.abs(dy) > 8)) {
+      isDraggingRef.current = true;
+      hasMovedRef.current = true;
+      try {
+        el.setPointerCapture(e.pointerId);
+      } catch {
+        // ignore
+      }
     }
-    scrollerRef.current.scrollLeft = startScrollLeftRef.current - dx;
+    if (isDraggingRef.current) {
+      el.scrollLeft = startScrollLeftRef.current - dx;
+    }
   };
 
   const handlePointerUp = (e: PointerEvent) => {
-    if (!draggingRef.current || !scrollerRef.current) return;
-    draggingRef.current = false;
-    try {
-      scrollerRef.current.releasePointerCapture(e.pointerId);
-    } catch {
-      // ignore if not captured
+    const el = scrollerRef.current;
+    startXRef.current = 0;
+    if (isDraggingRef.current) {
+      isDraggingRef.current = false;
+      try {
+        el?.releasePointerCapture(e.pointerId);
+      } catch {
+        // ignore
+      }
+      setTimeout(() => {
+        hasMovedRef.current = false;
+      }, 80);
+    } else {
+      hasMovedRef.current = false;
     }
   };
 
   return (
     <section
       aria-label="Most Sold Products"
-      class="relative mx-auto max-w-6xl px-4 py-8 sm:px-6"
+      class="relative mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8"
     >
       <div class="mb-4 flex items-center justify-between gap-3">
         <div class="flex items-center gap-2">
@@ -119,7 +163,7 @@ export default function MostSoldCarousel({ products }: MostSoldCarouselProps) {
             type="button"
             onClick={() => scrollByAmount(-260)}
             aria-label="Scroll most sold left"
-            class="inline-flex h-9 w-9 items-center justify-center rounded-full border border-dusty-pink/35 bg-white text-plum shadow-sm transition hover:bg-lavender/50"
+            class="inline-flex h-9 w-9 items-center justify-center rounded-full border border-dusty-pink/35 bg-white text-plum shadow-sm transition hover:bg-lavender/50 cursor-pointer"
           >
             <ChevronLeft class="h-4 w-4" />
           </button>
@@ -127,7 +171,7 @@ export default function MostSoldCarousel({ products }: MostSoldCarouselProps) {
             type="button"
             onClick={() => scrollByAmount(260)}
             aria-label="Scroll most sold right"
-            class="inline-flex h-9 w-9 items-center justify-center rounded-full border border-dusty-pink/35 bg-white text-plum shadow-sm transition hover:bg-lavender/50"
+            class="inline-flex h-9 w-9 items-center justify-center rounded-full border border-dusty-pink/35 bg-white text-plum shadow-sm transition hover:bg-lavender/50 cursor-pointer"
           >
             <ChevronRight class="h-4 w-4" />
           </button>
@@ -154,9 +198,8 @@ export default function MostSoldCarousel({ products }: MostSoldCarouselProps) {
             href={`/product/${product.slug}`}
             draggable={false}
             onClick={(e) => {
-              if (movedRef.current) {
+              if (hasMovedRef.current) {
                 e.preventDefault();
-                movedRef.current = false;
               }
             }}
             class="group w-52 shrink-0 overflow-hidden rounded-3xl border border-dusty-pink/25 bg-white p-2.5 shadow-sm transition hover:-translate-y-0.5 hover:shadow-card sm:w-56"
@@ -167,7 +210,7 @@ export default function MostSoldCarousel({ products }: MostSoldCarouselProps) {
                 alt={product.name}
                 draggable={false}
                 loading="lazy"
-                class="h-full w-full object-cover transition duration-300 group-hover:scale-105"
+                class="h-full w-full object-cover transition duration-300 group-hover:scale-105 pointer-events-none"
               />
               <span class="absolute left-2 top-2 rounded-full bg-white/90 px-2.5 py-0.5 text-[11px] font-semibold text-rose shadow-sm">
                 Bestseller

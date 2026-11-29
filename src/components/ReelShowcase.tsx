@@ -63,7 +63,7 @@ export default function ReelShowcase({ reels }: ReelShowcaseProps) {
       ref={sectionRef}
       id="in-action"
       aria-label="Our Crochet in Action"
-      class="mx-auto max-w-6xl px-4 py-10 sm:px-6"
+      class="mx-auto max-w-7xl px-4 py-10 sm:px-6 lg:px-8"
     >
       <div class="mb-5 flex flex-wrap items-end justify-between gap-3">
         <div>
@@ -75,7 +75,7 @@ export default function ReelShowcase({ reels }: ReelShowcaseProps) {
             Our Crochet in Action ✨
           </h2>
           <p class="mt-0.5 text-sm text-plum-muted">
-            Clips auto-play when in view — tap any reel to watch full size.
+            Videos auto-play seamlessly when in view — tap any reel to expand full size.
           </p>
         </div>
 
@@ -91,46 +91,64 @@ export default function ReelShowcase({ reels }: ReelShowcaseProps) {
 
       <div class="grid grid-cols-2 gap-3.5 sm:grid-cols-4 sm:gap-5">
         {reels.map((reel, idx) => (
-          <button
+          <div
             key={reel.id}
-            type="button"
-            onClick={() => {
-              setModalMuted(false);
-              setActiveReel(reel);
-            }}
-            class="group relative aspect-[9/16] overflow-hidden rounded-3xl border border-dusty-pink/25 bg-plum/5 text-left shadow-sm transition hover:-translate-y-0.5 hover:shadow-card"
+            class="group relative aspect-[9/16] overflow-hidden rounded-3xl border border-dusty-pink/25 bg-cream shadow-sm transition hover:-translate-y-0.5 hover:shadow-card"
           >
+            {/* Poster image is always displayed so there is never a blank grey placeholder */}
+            <img
+              src={reel.poster}
+              alt={reel.title}
+              loading="lazy"
+              class="absolute inset-0 h-full w-full object-cover transition duration-300 group-hover:scale-105"
+            />
+
+            {/* Video element plays inline when in view */}
             <video
               ref={(el) => {
                 videoRefs.current[idx] = el;
               }}
-              src={inView ? reel.videoSrc : undefined}
+              src={reel.videoSrc}
               poster={reel.poster}
               muted
               playsInline
               loop
-              preload={inView ? 'metadata' : 'none'}
-              class="h-full w-full object-cover"
+              preload="metadata"
+              class={`absolute inset-0 h-full w-full object-cover transition-opacity duration-500 ${
+                inView ? 'opacity-100' : 'opacity-0'
+              }`}
             />
-            <div class="pointer-events-none absolute inset-0 bg-gradient-to-t from-plum/75 via-transparent to-plum/15" />
 
-            <span class="absolute left-2.5 top-2.5 rounded-full bg-white/90 px-2.5 py-0.5 text-[11px] font-semibold text-plum shadow-sm">
-              {reel.tag}
-            </span>
+            {/* Overlay gradient & click button */}
+            <button
+              type="button"
+              onClick={() => {
+                setModalMuted(false);
+                setActiveReel(reel);
+              }}
+              aria-label={`Open full size video: ${reel.title}`}
+              class="absolute inset-0 flex flex-col justify-between p-3 text-left focus:outline-none"
+            >
+              <div class="flex items-center justify-between">
+                <span class="rounded-full bg-white/90 px-2.5 py-0.5 text-[11px] font-semibold text-plum shadow-sm">
+                  {reel.tag}
+                </span>
 
-            <span class="absolute right-2.5 top-2.5 flex h-8 w-8 items-center justify-center rounded-full bg-plum/50 text-white backdrop-blur-sm transition group-hover:bg-rose">
-              <Play class="h-3.5 w-3.5 fill-current" />
-            </span>
+                <span class="flex h-8 w-8 items-center justify-center rounded-full bg-plum/50 text-white backdrop-blur-sm transition group-hover:bg-rose">
+                  <Play class="h-3.5 w-3.5 fill-current" />
+                </span>
+              </div>
 
-            <div class="absolute bottom-3 left-3 right-3 text-white">
-              <p class="text-xs font-bold leading-snug sm:text-sm">
-                {reel.title}
-              </p>
-              <p class="mt-0.5 line-clamp-2 text-[11px] text-white/85">
-                {reel.caption}
-              </p>
-            </div>
-          </button>
+              <div class="rounded-2xl bg-gradient-to-t from-plum/85 via-plum/50 to-transparent p-2 text-white">
+                <p class="text-xs font-bold leading-snug sm:text-sm">
+                  {reel.title}
+                </p>
+                <p class="mt-0.5 line-clamp-2 text-[11px] text-white/90">
+                  {reel.caption}
+                </p>
+              </div>
+            </button>
+          </div>
         ))}
       </div>
 
